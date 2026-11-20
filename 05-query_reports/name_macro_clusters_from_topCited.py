@@ -37,7 +37,7 @@ KEY_FILE = Path(__file__).resolve().parent.parent / ".key"
 OUT_PATH = ROOT_PATHS.cluster_name_macro
 MACRO_REPORT_PATH = ROOT_PATHS.macro_report
 
-DEFAULT_MODEL = "gpt-4o-mini"
+DEFAULT_MODEL = "gpt-6-luna"
 DEFAULT_TOP_TITLES = 50
 DEFAULT_MACROS_PER_REQUEST = 8
 DEFAULT_STAGING = "s3://openalex-outputs/athena-staging/"

@@ -33,8 +33,9 @@ import pandas as pd
 import pycountry
 
 ROOT = Path(__file__).resolve().parent.parent
-if str(ROOT) not in sys.path:
-  sys.path.insert(0, str(ROOT))
+for _p in (ROOT, ROOT / "05-query_reports"):  # macro_palette lives in step 05
+  if str(_p) not in sys.path:
+    sys.path.insert(0, str(_p))
 
 from common_config import (
   resolve_paths,
@@ -51,6 +52,7 @@ SUBQUERY = ""
 SUBQUERIES_ROOT = ""
 KEYWORDS_DIR = ""
 MACRO_NAME_PATH = ""
+MACRO_COLOR_PATH = ""
 LOCAL_DOCS_ROOT = ROOT / "docs" 
 
 TOP_TITLES = 10
@@ -87,7 +89,7 @@ def parse_args() -> argparse.Namespace:
 
 
 def load_macro_colors() -> dict[int, str]:
-  return load_macro_color_map()
+  return load_macro_color_map(MACRO_COLOR_PATH)
 
 
 def load_macro_names() -> dict[int, str]:
@@ -701,7 +703,7 @@ def upload_report_folder(local_dir: Path, s3_prefix: str) -> list[str]:
 
 
 def main() -> None:
-  global DATABASE, SUBQUERY, SUBQUERIES_ROOT, KEYWORDS_DIR, MACRO_NAME_PATH
+  global DATABASE, SUBQUERY, SUBQUERIES_ROOT, KEYWORDS_DIR, MACRO_NAME_PATH, MACRO_COLOR_PATH
 
   args = parse_args()
   paths = resolve_paths(
@@ -715,6 +717,7 @@ def main() -> None:
   SUBQUERIES_ROOT = paths.subqueries_root
   KEYWORDS_DIR = paths.bertopic_root
   MACRO_NAME_PATH = paths.macro_name_path
+  MACRO_COLOR_PATH = f"{paths.clustering_root}cluster_color_macro/"
 
   print("[config] database:", DATABASE)
   print("[config] snapshot:", paths.snapshot)

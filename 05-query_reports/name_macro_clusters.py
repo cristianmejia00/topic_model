@@ -38,7 +38,7 @@ MESO_REPORT_PATH = ROOT_PATHS.meso_report
 
 OUT_PATH = ROOT_PATHS.cluster_name_macro
 
-MODEL = "gpt-4o-mini"
+MODEL = "gpt-6-luna"
 
 # Optional extra context from meso clusters.
 INCLUDE_MESO_CONTEXT = True

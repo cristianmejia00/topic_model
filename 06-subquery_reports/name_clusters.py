@@ -47,7 +47,7 @@ KEY_FILE        = ROOT_DIR / ".key"
 # Model names change often -- verify against platform.openai.com/docs/models.
 # A small model is plenty for labeling given rich context; bump to a flagship
 # (e.g. a gpt-5.x full model) if names/descriptions need more polish.
-MODEL       = "gpt-4o-mini"
+MODEL       = "gpt-6-luna"
 USE_BATCH   = False
 MAX_WORKERS = 8          # concurrency for the synchronous path
 MAX_CLUSTERS = None      # cap for a quick test run (None = all)
