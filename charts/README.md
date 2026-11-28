@@ -174,3 +174,53 @@ micro_cluster_bars.R:
 - Use a normal double hyphen in CLI flags (for example: --subquery).
 - If S3 responds with PermanentRedirect (HTTP 301), set --aws-region to the bucket region.
 - For large subqueries, bar charts can become very wide/tall. Tune panel-width, panel-height, and macros-per-panel.
+
+## Field-colored micro scatterplots (micro_field_scatterplots.R)
+
+Reproduces the style of `references/image.png`: micro clusters colored by science
+field (6 OECD-style fields, same colors as the reference), sized by publications,
+labeled with ggrepel.
+
+Outputs (in `06-subquery_reports/excel/snapshot_{SNAPSHOT}_{QUERY}/{SUBQUERY}/micro/`):
+- `fig_scatter_micro_field_PY_x_citations.png`: ave_PY vs ave_citations
+- `fig_scatter_micro_field_PY_x_rank.png`: ave_PY vs yearly_rank_citations (normalized, ranked)
+- `*_oldnames.png` with `--names old`
+- `by_field/fig_scatter_micro_field_{PY_x_citations,PY_x_rank}_{field}.png`: the same two
+  charts for each of the 6 fields (12 charts; `--by-field no` to skip). They keep the
+  full chart's x/y ranges and bubble sizes, so they can be compared directly; a field
+  with no clusters (humanities_and_arts here) gives an empty chart.
+
+The legend always lists all 6 fields, including fields with no clusters.
+
+Input: `micro/cluster_profile_micro.csv` from `06-subquery_reports/enrich_cluster_profile.py`
+(run `infer_cluster_fields.py` first). x uses `ave_py_exact` (unrounded) when present.
+
+Clusters with `repository_noise >= --max-noise` (default 30, in %) are left out and
+counted in the caption. Clusters with a
+non-empty `manual_exclusion` (from `06-subquery_reports/cluster_exclusions.csv`) are
+also left out.
+
+Clusters with `nonresearch_noise >= --max-nonresearch` (default 30, in %) are also
+left out. The caption lists how many clusters were left out and why.
+
+Options: `--names new|old`, `--max-noise` (30), `--max-nonresearch` (30) (short_name or old_short_name), `--n-labels` (75),
+`--n-largest` (15, always labeled), `--y-cap` (120; clusters above are drawn as
+triangles at the cap with the true value in the label), `--width` 16, `--height` 10,
+`--dpi` 300, `--subtitle`, `--input`, `--out-dir`.
+
+Colors were sampled from the reference legend and un-blended from white at alpha 0.7,
+so points drawn at alpha 0.7 match the reference.
+
+## Emerging Research 2026 deck (build_emerging_deck.py)
+
+Builds `Emerging Research 2026.pptx` (16 slides) in the subquery folder from the field-colored
+charts: title, data and methods (the OpenAlex process row of
+`references/10.3_DENSO_UTokyo_Briefing_v2.pptx` with the pipeline counts), then the 14 charts
+(all fields, then each field from most to fewest clusters; citations, then normalized citations),
+each with a key-numbers panel computed from `micro/cluster_profile_micro.csv` using the same
+exclusions as the charts. It starts from the reference deck to reuse its design and removes all
+of its other content. Needs `python-pptx` (not in requirements.txt):
+
+```bash
+python charts/build_emerging_deck.py --out "<subquery folder>/Emerging Research 2026.pptx"
+```

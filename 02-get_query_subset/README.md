@@ -68,6 +68,16 @@ SQL supports interpolation placeholders and is rendered before execution:
 - `{QUERY}` -> config `QUERY`
 - `{DATABASE}` -> `snapshot_{SNAPSHOT}`
 
+## Excluding repositories and preprint servers
+
+`type_openalex = 'article'` alone keeps many deposits from Zenodo, figshare (including
+journal supplementary files), arXiv, SSRN and other preprint servers, and digest items
+such as Reactions Weekly, because OpenAlex types them as articles. `templates/nodes_query_articles_no_preprints.sql` adds the
+exclusion; copy it into a new query folder. The condition is generated from
+`06-subquery_reports/noise_sources.py` (`python 06-subquery_reports/noise_sources.py`).
+On the 2026-06-26 snapshot it removes 11.4% of 2025 English articles (mostly Zenodo).
+Queries run before 2026-11-27 (e.g. q20260629) do not have this exclusion.
+
 ## SQL Contract Notes
 
 - `nodes_query.sql` must read from `nodes_snapshot`.

@@ -46,7 +46,12 @@ DEFAULT_OUTPUT_PATH = "s3://openalex-results/snapshot_{SNAPSHOT_DATE}"
 DEFAULT_OPENALEX_PREFIX = "https://openalex.org/"
 DEFAULT_SUBSTRING_LEN = 500
 DEFAULT_WRITE_MODE = "overwrite"
+DEFAULT_NODE_FILES_PER_YEAR = 16  # max parquet files per publication_year partition
+DEFAULT_NODE_WRITE_PARTITIONS = 960  # write tasks (30 G.4X workers x 16 vCPU x 2)
 VALID_WRITE_MODES = {"append", "overwrite", "ignore", "error", "errorifexists"}
+
+# OpenAlex topic hierarchy levels kept from primary_topic (topics are not kept).
+HIERARCHY_LEVELS = ("domain", "field", "subfield")
 
 
 def parse_s3_uri(uri: str) -> tuple[str, str]:
@@ -81,6 +86,8 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     parser.add_argument("--OPENALEX_PREFIX", default=DEFAULT_OPENALEX_PREFIX)
     parser.add_argument("--SUBSTRING_LEN", type=int, default=DEFAULT_SUBSTRING_LEN)
     parser.add_argument("--WRITE_MODE", default=DEFAULT_WRITE_MODE)
+    parser.add_argument("--NODE_FILES_PER_YEAR", type=int, default=DEFAULT_NODE_FILES_PER_YEAR)
+    parser.add_argument("--NODE_WRITE_PARTITIONS", type=int, default=DEFAULT_NODE_WRITE_PARTITIONS)
 
     args, _ = parser.parse_known_args(argv[1:])
 
@@ -118,6 +125,25 @@ def build_work_schema() -> StructType:
                                 ]
                             ),
                         ),
+                    ]
+                ),
+            ),
+            # Domain > field > subfield of the work's primary topic. The topic
+            # itself (4th level) is intentionally not read.
+            StructField(
+                "primary_topic",
+                StructType(
+                    [
+                        StructField(
+                            level,
+                            StructType(
+                                [
+                                    StructField("id", StringType()),
+                                    StructField("display_name", StringType()),
+                                ]
+                            ),
+                        )
+                        for level in HIERARCHY_LEVELS
                     ]
                 ),
             ),
@@ -170,6 +196,8 @@ def main(argv: list[str]) -> None:
     print("[config] OPENALEX_PREFIX=", args.OPENALEX_PREFIX)
     print("[config] SUBSTRING_LEN=", args.SUBSTRING_LEN)
     print("[config] WRITE_MODE=", args.WRITE_MODE)
+    print("[config] NODE_FILES_PER_YEAR=", args.NODE_FILES_PER_YEAR)
+    print("[config] NODE_WRITE_PARTITIONS=", args.NODE_WRITE_PARTITIONS)
 
     sc = SparkContext.getOrCreate()
     glue_context = GlueContext(sc)
@@ -239,6 +267,13 @@ def main(argv: list[str]) -> None:
         )
     )
 
+    # primary_topic.{domain,field,subfield} -> <level>_id (int, e.g. domains/3 -> 3) and <level> (name).
+    for level in HIERARCHY_LEVELS:
+        base_nodes_df = base_nodes_df.withColumn(
+            f"{level}_id",
+            expr(f"CAST(NULLIF(regexp_extract(primary_topic.{level}.id, '([0-9]+)$', 1), '') AS INT)"),
+        ).withColumn(level, col(f"primary_topic.{level}.display_name"))
+
     exploded_authors_df = base_nodes_df.select("temp_id", "authorships").withColumn(
         "authorship_exploded", explode(col("authorships"))
     )
@@ -268,6 +303,12 @@ def main(argv: list[str]) -> None:
         "institutions_ror",
         "institutions_type",
         "authors",
+        "domain_id",
+        "domain",
+        "field_id",
+        "field",
+        "subfield_id",
+        "subfield",
     )
 
     print("Creating edges dataset...")
@@ -291,8 +332,16 @@ def main(argv: list[str]) -> None:
     print(f"Total edges to write: {edges_count}")
 
     print("Writing parquet outputs...")
-    nodes_df.write.mode(args.WRITE_MODE).partitionBy("publication_year").parquet(
-        f"{resolved_output_path}/nodes_snapshot/"
+    # Without this, every task writes one file per publication_year it holds
+    # (~276k small files for the 2026-06 snapshot), which triggers S3 503 SlowDown.
+    # Bucket rows by (year, hash(id) % N) so each year gets at most N files; the
+    # hash is deterministic, so task retries reproduce the same buckets.
+    nodes_bucket = expr(f"pmod(hash(id), {args.NODE_FILES_PER_YEAR})")
+    (
+        nodes_df.repartition(args.NODE_WRITE_PARTITIONS, col("publication_year"), nodes_bucket)
+        .write.mode(args.WRITE_MODE)
+        .partitionBy("publication_year")
+        .parquet(f"{resolved_output_path}/nodes_snapshot/")
     )
     edges_df.write.mode(args.WRITE_MODE).parquet(f"{resolved_output_path}/edges_snapshot/")
 

@@ -1,0 +1,5 @@
+snapshot,query,subquery,micro_cluster,cluster_code,short_name,reason
+2026-06-26,q20260629,filters_ave_py_ge_2023_and_recency_py_ge_0_5_and_size_50-20261120,154118,66-1,NHS Reform and Capacity,BMJ news items (94% BMJ; 93% single author); not research
+2026-06-26,q20260629,filters_ave_py_ge_2023_and_recency_py_ge_0_5_and_size_50-20261120,52679,47-5,UK Health Policy,BMJ news and opinion (87% BMJ; 87% single author); not research
+2026-06-26,q20260629,filters_ave_py_ge_2023_and_recency_py_ge_0_5_and_size_50-20261120,188923,52-15,Hand-Based Anatomy Mnemonics,"Series of ""Hand as Foot"" letters in Asian Journal of Surgery (94%); not a research field"
+2026-06-26,q20260629,filters_ave_py_ge_2023_and_recency_py_ge_0_5_and_size_50-20261120,191283,102-3,Complement Disease Therapies,"One conference-abstract issue (Immunobiology 230(4), 2025; 99%)"

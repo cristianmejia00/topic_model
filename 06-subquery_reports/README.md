@@ -112,6 +112,47 @@ python 06-subquery_reports/explore_subquery.py \
 	--subquery "$SUBQUERY"
 ```
 
+### Science field and old names (optional)
+
+```bash
+# 1) Infer one of 6 science fields per micro cluster from the OpenAlex primary_topic of its papers
+python 06-subquery_reports/infer_cluster_fields.py \
+	--snapshot "$SNAPSHOT" --query "$QUERY" --subquery "$SUBQUERY"
+# 2) Scan clusters for repository/preprint noise, single-author dominance and removed papers
+python 06-subquery_reports/scan_cluster_quality.py \
+	--snapshot "$SNAPSHOT" --query "$QUERY" --subquery "$SUBQUERY"
+# 3) Add field, old names and repository_noise to micro/cluster_profile.xlsx
+python 06-subquery_reports/enrich_cluster_profile.py \
+	--snapshot "$SNAPSHOT" --query "$QUERY" --subquery "$SUBQUERY" \
+	--old-names-subquery <subquery with the previous cluster_names>
+# 4) Charts (clusters with repository_noise >= 30% are left out)
+Rscript charts/micro_field_scatterplots.R --snapshot "$SNAPSHOT" --query "$QUERY" --subquery "$SUBQUERY"
+```
+
+- Field method: each paper's OpenAlex `primary_topic` field/subfield is mapped to a
+  science field with `openalex_field_to_science_field.csv`; the cluster gets the field
+  with most papers (`field`, `field_share`, runner-up `field_2nd`, and the top raw
+  OpenAlex field). Edit the CSV to change the mapping. Choices that follow the
+  reference figure rather than strict OECD: Biochemistry/Genetics/Molecular Biology,
+  Immunology/Microbiology and Neuroscience -> medical_and_health_sciences;
+  Computer Science -> engineering_and_technology.
+- Field source: `--field-source jsonl` (default) reads the raw JSONL in
+  `s3://openalex-works/` through `default.openalex_works_topics_<snapshot>`;
+  `--field-source nodes_snapshot` reads step-01 parquet once it has the field columns.
+- `repository_noise` (in the profile) = % of a cluster's papers from deposit repositories
+  (Zenodo, figshare, arXiv), preprint servers (SSRN, RePEc, bioRxiv/medRxiv, OSF, ...)
+  or banned sources (Reactions Weekly), by source name or DOI prefix; the list is in `noise_sources.py`. `scan_cluster_quality.py`
+  also writes `cluster_quality/` with repo/preprint split, top source, top author share
+  and the share of papers removed from the newer snapshot.
+- `nonresearch_noise` (in the profile) = % of a cluster's papers whose type in the
+  newer OpenAlex release is not in `RESEARCH_TYPES` (article, review, conference-paper,
+  book-chapter), from `scan_cluster_quality.py` (`nonresearch_share`; one full JSONL scan).
+- `cluster_exclusions.csv`: clusters left out by hand after review (snapshot, query,
+  subquery, micro_cluster, reason). Shown as `manual_exclusion` in the profile; the
+  charts leave these out.
+- `enrich_cluster_profile.py` rewrites the workbook in place (keeps a one-time
+  `cluster_profile.orig.xlsx`) and is safe to re-run.
+
 ## Canonical Output Layout
 
 All S3 outputs for step-06 land under:
@@ -128,6 +169,8 @@ Expected datasets:
 - `top_countries/`
 - `top_institutions/`
 - `cluster_names/` (after naming)
+- `cluster_fields/` (after infer_cluster_fields.py)
+- `cluster_quality/` (after scan_cluster_quality.py)
 - `report/` (after HTML generation)
 
 Local outputs:

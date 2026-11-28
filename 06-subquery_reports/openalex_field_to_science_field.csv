@@ -1,0 +1,34 @@
+openalex_field,openalex_subfield,science_field
+Agricultural and Biological Sciences,,agricultural_and_veterinary_sciences
+Agricultural and Biological Sciences,Aquatic Science,natural_sciences
+"Agricultural and Biological Sciences","Ecology, Evolution, Behavior and Systematics",natural_sciences
+Agricultural and Biological Sciences,Insect Science,natural_sciences
+Agricultural and Biological Sciences,Plant Science,natural_sciences
+Arts and Humanities,,humanities_and_arts
+"Biochemistry, Genetics and Molecular Biology",,medical_and_health_sciences
+"Business, Management and Accounting",,social_sciences
+Chemical Engineering,,engineering_and_technology
+Chemistry,,natural_sciences
+Computer Science,,engineering_and_technology
+Decision Sciences,,social_sciences
+Dentistry,,medical_and_health_sciences
+Earth and Planetary Sciences,,natural_sciences
+"Economics, Econometrics and Finance",,social_sciences
+Energy,,engineering_and_technology
+Engineering,,engineering_and_technology
+Environmental Science,,natural_sciences
+Environmental Science,Environmental Engineering,engineering_and_technology
+Environmental Science,Waste Management and Disposal,engineering_and_technology
+Environmental Science,"Health, Toxicology and Mutagenesis",medical_and_health_sciences
+Health Professions,,medical_and_health_sciences
+Immunology and Microbiology,,medical_and_health_sciences
+Materials Science,,engineering_and_technology
+Mathematics,,natural_sciences
+Medicine,,medical_and_health_sciences
+Neuroscience,,medical_and_health_sciences
+Nursing,,medical_and_health_sciences
+"Pharmacology, Toxicology and Pharmaceutics",,medical_and_health_sciences
+Physics and Astronomy,,natural_sciences
+Psychology,,social_sciences
+Social Sciences,,social_sciences
+Veterinary,,agricultural_and_veterinary_sciences

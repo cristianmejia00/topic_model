@@ -1,5 +1,6 @@
-- [ ] Add the science field to the micro clusters (humanities_art)
-- [ ] Add the colors from the reference image
-- [ ] Add the old names, short names, descriptions
-- [ ] Create the scatterplots in R with ggrepel with flexibility of using the new or old names with the same color palette from the reference image
-- [ ] Save these new additions to a README
+- [x] Add the science field to the micro clusters (humanities_art)
+- [ ] Recall how the orginal field labels were obtained (unknown; replaced by OpenAlex primary_topic inference, see log 2026-11-27)
+- [x] Add the colors from the reference image
+- [x] Add the old names, short names, descriptions
+- [x] Create the scatterplots in R with ggrepel with flexibility of using the new or old names with the same color palette from the reference image
+- [x] Save these new additions to a README

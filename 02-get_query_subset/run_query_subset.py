@@ -322,7 +322,13 @@ CREATE EXTERNAL TABLE IF NOT EXISTS nodes_snapshot (
     institutions array<string>,
     institutions_ror array<string>,
     institutions_type array<string>,
-    authors array<string>
+    authors array<string>,
+    domain_id int,
+    `domain` string,
+    field_id int,
+    `field` string,
+    subfield_id int,
+    `subfield` string
 )
 PARTITIONED BY (publication_year int)
 STORED AS PARQUET
